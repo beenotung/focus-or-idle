@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Focus or Idle</title>
+    <link rel="stylesheet" href="sakura.min.css" />
+  </head>
+  <body>
+    <h1>Focus or Idle</h1>
+    <p>Current Amount: <span id="currentAmountNode" data-value="1">-</span></p>
+    <p>
+      Total Harvested: <span id="totalHarvestedNode" data-value="0">-</span>
+    </p>
+    <button onclick="harvest()">Harvest</button>
+    <script>
+      let speed_ratio = 1 / 30
+      let fps = 30
+      let last_time = performance.now()
+      let alpha = 0.99
+      let beta = 1 - alpha
+
+      function update() {
+        let now = performance.now()
+        let delta = now - last_time
+        if (delta > 0) {
+          fps = fps * alpha + (1000 / delta) * beta
+        }
+        last_time = now
+        let value = +currentAmountNode.dataset.value
+        value += value * 0.01 * speed_ratio
+        currentAmountNode.dataset.value = value
+        currentAmountNode.textContent = formatNumber(value)
+        requestAnimationFrame(update)
+      }
+
+      function formatNumber(value) {
+        if (value > 1) {
+          return value.toLocaleString()
+        }
+        if (value === 0) {
+          return 0
+        }
+        let multiplier = 1
+        while (value < 1) {
+          multiplier *= 10
+          value *= 10
+        }
+        value /= multiplier
+        let power = Math.log10(multiplier)
+        return value.toFixed(power + 3)
+      }
+
+      requestAnimationFrame(update)
+
+      function harvest() {
+        let value = +currentAmountNode.dataset.value
+        let half_value = value * 0.5
+        if (half_value == 0) {
+          return
+        }
+        currentAmountNode.dataset.value = half_value
+        currentAmountNode.textContent = formatNumber(half_value)
+
+        let totalHarvested = +totalHarvestedNode.dataset.value
+        totalHarvested += half_value
+        totalHarvestedNode.dataset.value = totalHarvested
+        totalHarvestedNode.textContent = formatNumber(totalHarvested)
+      }
+    </script>
+  </body>
+</html>
