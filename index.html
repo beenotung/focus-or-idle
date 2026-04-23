@@ -15,22 +15,22 @@
     <button onclick="harvest()">Harvest</button>
     <script>
       let speed_ratio = 1 / 30
-      let fps = 30
+      let reference_fps = 60
+      let per_step_multiplier = 1 + 0.01 * speed_ratio
       let last_time = performance.now()
-      let alpha = 0.99
-      let beta = 1 - alpha
 
       function update() {
         let now = performance.now()
         let delta = now - last_time
         if (delta > 0) {
-          fps = fps * alpha + (1000 / delta) * beta
+          last_time = now
+          let delta_seconds = delta > 0 ? delta / 1000 : 0
+          let nominal_steps = delta_seconds * reference_fps
+          let value = +currentAmountNode.dataset.value
+          value *= Math.pow(per_step_multiplier, nominal_steps)
+          currentAmountNode.dataset.value = value
+          currentAmountNode.textContent = formatNumber(value)
         }
-        last_time = now
-        let value = +currentAmountNode.dataset.value
-        value += value * 0.01 * speed_ratio
-        currentAmountNode.dataset.value = value
-        currentAmountNode.textContent = formatNumber(value)
         requestAnimationFrame(update)
       }
 
